@@ -37,7 +37,10 @@
   ];
 
   function hasLoader() {
-    return typeof window.require === "function" && typeof window.__d === "function";
+    return (
+      (typeof window.require === "function" && typeof window.__d === "function") ||
+      typeof window.importNamespace === "function"
+    );
   }
 
   function ns(name) {

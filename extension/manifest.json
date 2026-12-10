@@ -10,7 +10,7 @@
     "48": "assets/icons/icon-48.png",
     "128": "assets/icons/icon-128.png"
   },
-  "permissions": ["storage"],
+  "permissions": ["storage", "scripting", "tabs"],
   "host_permissions": ["https://web.whatsapp.com/*"],
   "background": {
     "service_worker": "src/background.js"
@@ -25,7 +25,11 @@
   "options_page": "pages/registro.html",
   "content_scripts": [
     {
-      "matches": ["https://web.whatsapp.com/*"],
+      "matches": [
+        "https://web.whatsapp.com/*",
+        "http://127.0.0.1:8765/*",
+        "http://localhost:8765/*"
+      ],
       "js": ["src/bridge.js"],
       "run_at": "document_start"
     },

@@ -27,7 +27,7 @@
   }
 
   function captureFpsFor(dur) {
-    return dur <= 10 ? 30 : dur <= 20 ? 25 : dur <= 40 ? 20 : dur <= 80 ? 15 : 12;
+    return dur <= 4 ? 25 : dur <= 10 ? 20 : dur <= 20 ? 15 : 12;
   }
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -591,9 +591,24 @@
 
   async function encodeWebp(an, side, fps, exifMeta, { onProgress, signal, syncMs = 0, still = false }) {
     const { frames, dur, captureFps } = an;
-    const canvas = new OffscreenCanvas(side, side);
-    const ctx = canvas.getContext("2d");
+    const WORKERS = 4;
+    const pool = Array.from({ length: WORKERS }, () => {
+      const canvas = new OffscreenCanvas(side, side);
+      return { canvas, ctx: canvas.getContext("2d") };
+    });
     const p = plan(frames.length, dur, fps, captureFps);
+    const dedupPlan = [];
+    let lastF = null;
+    for (let k = 0; k < p.length; k++) {
+      const f = frames[p[k].idx];
+      if (dedupPlan.length && lastF && (f === lastF || sameBytes(f.fp, lastF.fp))) {
+        dedupPlan[dedupPlan.length - 1].durationMs += p[k].durationMs;
+      } else {
+        dedupPlan.push({ f, durationMs: p[k].durationMs });
+        lastF = f;
+      }
+    }
+    const uniqFrames = Array.from(new Set(dedupPlan.map((d) => d.f)));
     const qStart = Q_BY_SIDE[side] || 0.5;
     const qList = [];
     for (let q = qStart; q >= Q_MIN - 1e-9; q -= 0.1) qList.push(+q.toFixed(2));
@@ -610,27 +625,24 @@
         }
       }
       const cache = new Map();
-      const out = [];
-      let prevF = null;
-      for (let k = 0; k < p.length; k++) {
+      for (let b = 0; b < uniqFrames.length; b += WORKERS) {
         checkAbort(signal);
-        const f = frames[p[k].idx];
+        const slice = uniqFrames.slice(b, b + WORKERS);
+        const encoded = await Promise.all(
+          slice.map((f, idx) => encodeStaticFrame(f.bmp, q, pool[idx].canvas, pool[idx].ctx))
+        );
+        for (let idx = 0; idx < slice.length; idx++) cache.set(slice[idx], encoded[idx]);
+        if (onProgress && (b % 8 === 0 || b + WORKERS >= uniqFrames.length)) {
+          const cur = Math.min(uniqFrames.length, b + WORKERS);
+          onProgress(T("conv.encoding", { side, fps, q: Math.round(q * 100), cur, total: uniqFrames.length }), cur / uniqFrames.length);
+        }
+      }
+      const out = [];
+      for (let k = 0; k < dedupPlan.length; k++) {
+        const enc = cache.get(dedupPlan[k].f);
         const prev = out[out.length - 1];
-        if (prev && prevF && (f === prevF || sameBytes(f.fp, prevF.fp))) {
-          prev.durationMs += p[k].durationMs;
-          continue;
-        }
-        let enc = cache.get(f);
-        if (!enc) {
-          enc = await encodeStaticFrame(f.bmp, q, canvas, ctx);
-          cache.set(f, enc);
-        }
-        prevF = f;
-        if (prev && sameBytes(prev.payload, enc.payload)) prev.durationMs += p[k].durationMs;
-        else out.push({ payload: enc.payload, hasAlpha: enc.hasAlpha, durationMs: p[k].durationMs });
-        if (onProgress && k % 10 === 0) {
-          onProgress(T("conv.encoding", { side, fps, q: Math.round(q * 100), cur: k + 1, total: p.length }), (k + 1) / p.length);
-        }
+        if (prev && sameBytes(prev.payload, enc.payload)) prev.durationMs += dedupPlan[k].durationMs;
+        else out.push({ payload: enc.payload, hasAlpha: enc.hasAlpha, durationMs: dedupPlan[k].durationMs });
       }
       if (syncMs > 0 && !still) out[0] = { ...out[0], durationMs: out[0].durationMs + syncMs };
       const bytes = still
@@ -1040,30 +1052,51 @@
     for (let i = 0; i < frames.length; i++) {
       if (!i || (frames[i] !== frames[i - 1] && !sameBytes(frames[i].fp, frames[i - 1].fp))) uniq.push(frames[i]);
     }
-    const M = Math.min(24, uniq.length);
+    const M = Math.min(8, uniq.length);
     const sample = Array.from(
       { length: M },
       (_, i) => uniq[Math.min(uniq.length - 1, Math.floor(((i + ((i * 0.618) % 1)) * uniq.length) / M))]
     );
+    const overhead = 32;
     const sampleBytes = {};
+    const maxFpsRec = Math.min(MAX_REC_FPS, captureFps);
+    const maxFpsScore = FPS_SCORE[maxFpsRec] || 100.5;
+    let bestOkScore = -Infinity;
     let done = 0;
-    for (const side of sides) {
-      const canvas = new OffscreenCanvas(side, side);
-      const ctx = canvas.getContext("2d");
+    for (let si = 0; si < sides.length; si++) {
+      const side = sides[si];
+      const WORKERS = Math.min(4, sample.length || 1);
+      const pool = Array.from({ length: WORKERS }, () => {
+        const canvas = new OffscreenCanvas(side, side);
+        return { canvas, ctx: canvas.getContext("2d") };
+      });
       sampleBytes[side] = {};
-      for (const q of [Q_BY_SIDE[side], 0.35, Q_MIN]) {
+      for (const q of [Q_BY_SIDE[side], Q_MIN]) {
         if (sampleBytes[side][q] != null) continue;
         let sum = 0;
-        for (const f of sample) {
+        for (let b = 0; b < sample.length; b += WORKERS) {
           checkAbort(signal);
-          sum += (await encodeStaticFrame(f.bmp, q, canvas, ctx)).payload.length;
+          const slice = sample.slice(b, b + WORKERS);
+          const encs = await Promise.all(
+            slice.map((f, idx) => encodeStaticFrame(f.bmp, q, pool[idx].canvas, pool[idx].ctx))
+          );
+          for (const e of encs) sum += e.payload.length;
         }
         sampleBytes[side][q] = sum / sample.length;
       }
+      for (const fps of fpsList) {
+        if (fps > MAX_REC_FPS) continue;
+        const est = (sampleBytes[side][Q_BY_SIDE[side]] + overhead) * distinct[fps] + 400;
+        if (est <= SAFE_BYTES) {
+          const sc = score(side, fps);
+          if (sc > bestOkScore) bestOkScore = sc;
+        }
+      }
       prog(T("conv.calculating"), 0.8 + (0.2 * ++done) / sides.length);
+      const nextSide = sides[si + 1];
+      if (nextSide != null && bestOkScore >= maxFpsScore + (40 * nextSide) / 512) break;
     }
 
-    const overhead = 32;
     const cells = [];
     for (const side of SIDES) {
       for (const fps of FPS_LIST) {

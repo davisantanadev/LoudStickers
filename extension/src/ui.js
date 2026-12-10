@@ -603,7 +603,7 @@
     if (document.getElementById("loudstickers-root")) return;
     const standalone =
       typeof opts.standalone === "boolean" ? opts.standalone : location.hostname !== "web.whatsapp.com";
-    const canSendWA = !standalone && !!(LS.wa && LS.wa.hasLoader && LS.wa.hasLoader());
+    const canSendWA = () => !standalone && !!(LS.wa && LS.wa.hasLoader && LS.wa.hasLoader());
     const mountTarget = opts.container || document.body;
 
     const host = h("div", { id: "loudstickers-root" });
@@ -1368,14 +1368,10 @@
         tr(h("option", { value: "propio" }), "textContent", "create.destSelf")
       );
       const sendBtn = tr(h("button", { class: "act-accent" }), "textContent", "create.send");
-      const dlBtn = tr(h("button", { class: canSendWA ? "sec" : "act" }), "textContent", "create.download");
-      const localNote = canSendWA ? null : tr(h("div", { class: "muted", style: "margin-top:8px" }), "textContent", "create.localHint");
       const staleNote = tr(h("div", { class: "stale", style: "display:none;margin-top:8px" }), "textContent", "create.stale");
       const resultBox = h("div", { class: "result" }, resImg, h("div", null, resAudio, h("div", { class: "row" }, togetherBtn), resInfo));
-      const actionRow = canSendWA
-        ? h("div", { class: "row", style: "margin-top:10px" }, destSel, sendBtn, dlBtn)
-        : h("div", { class: "row", style: "margin-top:10px" }, dlBtn);
-      const result = h("div", { style: "display:none" }, staleNote, resultBox, actionRow, localNote);
+      const actionRow = h("div", { class: "row", style: "margin-top:10px" }, destSel, sendBtn);
+      const result = h("div", { style: "display:none" }, staleNote, resultBox, actionRow);
 
       const c = { result: null, key: null, urls: [] };
       const updateResInfo = () => {
@@ -1475,32 +1471,76 @@
         resAudio.play().catch((e) => log("warn", "ui:reproduzir", e));
       });
 
+      async function blobToB64(blob) {
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        let bin = "";
+        const CHUNK = 0x8000;
+        for (let i = 0; i < bytes.length; i += CHUNK) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
+        }
+        return btoa(bin);
+      }
+
+      async function publishViaExtension(resultObj, opts) {
+        const payload = {
+          webpB64: await blobToB64(resultObj.webp),
+          oggB64: await blobToB64(resultObj.ogg),
+          info: resultObj.info,
+          destino: opts.destino,
+          abrirReenviar: opts.abrirReenviar,
+        };
+        if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.sendMessage) {
+          const res = await chrome.runtime.sendMessage({ loudstickers: "publishToWA", ...payload });
+          if (!res || !res.ok) throw new Error((res && res.error) || T("create.needWa"));
+          return;
+        }
+        if (document.documentElement.dataset.loudstickersBridge === "1") {
+          const reqId = "wa_" + Date.now() + "_" + Math.random().toString(36).slice(2);
+          await new Promise((resolve, reject) => {
+            const timer = setTimeout(() => {
+              window.removeEventListener("message", onMsg);
+              reject(new Error(T("create.needWa")));
+            }, 60000);
+            function onMsg(ev) {
+              if (ev.source !== window || !ev.data || ev.data.__loudstickers !== "publishToWAResult" || ev.data.reqId !== reqId) return;
+              clearTimeout(timer);
+              window.removeEventListener("message", onMsg);
+              if (ev.data.ok) resolve();
+              else reject(new Error(ev.data.error || T("create.needWa")));
+            }
+            window.addEventListener("message", onMsg);
+            window.postMessage({ __loudstickers: "publishToWA", reqId, ...payload }, location.origin);
+          });
+          return;
+        }
+        throw new Error(T("create.needWa"));
+      }
+
       sendBtn.addEventListener("click", async () => {
-        if (!c.result || !canSendWA) return;
+        if (!c.result) return;
         const dest = destSel.value;
+        const opts = {
+          destino: dest === "propio" ? "propio" : "abierto",
+          abrirReenviar: dest !== "abierto-solo",
+          onProgress: (t) => setStatus(t),
+        };
         try {
           await run("enviar", async () => {
             await syncMetaIfChanged();
-            await LS.wa.publish(c.result, {
-              destino: dest === "propio" ? "propio" : "abierto",
-              abrirReenviar: dest !== "abierto-solo",
-              onProgress: (t) => setStatus(t),
-            });
+            if (canSendWA()) {
+              await LS.wa.publish(c.result, opts);
+            } else if (!standalone) {
+              throw new Error(T("create.waLoading"));
+            } else {
+              setStatus(T("wa.sendingSticker"));
+              await publishViaExtension(c.result, opts);
+            }
           });
           setStatus(T(dest === "abierto-solo" ? "create.sent" : "create.sentFwd"), 1, false);
           api.onSent();
         } catch (e) {
           setStatus(T("create.sendErr", { msg: e.message }), 0, true);
         }
-      });
-
-      dlBtn.addEventListener("click", async () => {
-        if (!c.result) return;
-        await syncMetaIfChanged();
-        const base = getBase();
-        download(c.result.webp, base + ".webp");
-        download(c.result.ogg, base + ".ogg");
-        log("info", "ui:download-arquivos", { base });
       });
 
       const api = {
@@ -1537,7 +1577,7 @@
     function makeForm({ id, titleKey, descKey, sources, fmt, getBase, onShow, stop }) {
       const create = makeCreate({ fmt, getBase });
       const secs = sources.map((s) => block(s.titleKey, s.tag || null, ...s.body));
-      const secCreate = block(canSendWA ? "sec.createSend" : "sec.createLocal", null, ...create.body);
+      const secCreate = block("sec.createSend", null, ...create.body);
       const el = h("div", { style: "display:none" }, ...secs, secCreate);
       const form = {
         id,
