@@ -428,6 +428,12 @@
   .summary { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; margin: 6px 0; font-size: 13px; }
 
   .stale { color: var(--warn); font-size: 12.5px; font-weight: 500; }
+  .reload-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    background: var(--warn-bg); color: var(--warn);
+    border: 1px solid var(--warn); border-radius: 9px;
+    padding: 8px 12px; margin: 0 0 12px; font-size: 12.5px; font-weight: 500;
+  }
   .bar { height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; margin-top: 8px; }
   .bar > div { height: 100%; width: 0; background: var(--accent); transition: width .18s; }
   .status { font-size: 13px; margin: 8px 0 0; min-height: 18px; }
@@ -1912,7 +1918,7 @@
 
     const sideLink = standalone
       ? tr(h("a", { class: "side-action", href: "https://web.whatsapp.com/", target: "_blank", rel: "noopener" }, document.createTextNode(T("app.waBtn"))), "title", "app.waTitle")
-      : tr(h("button", { class: "side-action", onclick: () => window.postMessage({ __loudstickers: "openStudio" }, location.origin) }, document.createTextNode(T("app.studioBtn"))), "title", "app.studioTitle");
+      : tr(h("button", { class: "side-action", onclick: () => { if (!LS._bridgeDead) window.postMessage({ __loudstickers: "openStudio" }, location.origin); } }, document.createTextNode(T("app.studioBtn"))), "title", "app.studioTitle");
 
     const logBox = h("div", { class: "logbox" });
     const runDiag = async () => {
@@ -1930,9 +1936,16 @@
       tr(h("button", { class: "sec", onclick: () => saveLog().catch((e) => log("error", "registro:erro", e)) }), "textContent", "tools.saveLog"),
       standalone
         ? null
-        : tr(h("button", { class: "sec", onclick: () => window.postMessage({ __loudstickers: "openLog" }, location.origin) }), "textContent", "tools.openLog")
+        : tr(h("button", { class: "sec", onclick: () => { if (!LS._bridgeDead) window.postMessage({ __loudstickers: "openLog" }, location.origin); } }, document.createTextNode(T("tools.openLog"))), "title", "tools.openLog")
     );
     const tools = h("details", null, tr(h("summary"), "textContent", "tools.summary"), toolsRow, logBox);
+
+    const reloadBanner = h(
+      "div",
+      { class: "reload-banner", style: "display:none" },
+      h("span", null, "A extensão foi atualizada. Recarregue a página (F5)"),
+      h("button", { class: "sec", textContent: "Recarregar", onclick: () => location.reload() })
+    );
 
     const closeBtn = standalone ? null : tr(h("button", { class: "close-btn", textContent: "×" }), "title", "app.close");
 
@@ -1960,7 +1973,7 @@
       h("div", { class: "topbar-right" }, h("span", { class: "meta-line" }, T("app.meta", { version: LS.VERSION })), closeBtn)
     );
 
-    const sheet = h("main", { class: "sheet" }, topbar, G.forms.map((f) => f.el), tools);
+    const sheet = h("main", { class: "sheet" }, topbar, reloadBanner, G.forms.map((f) => f.el), tools);
     const frame = h("div", { class: "frame" }, sidebar, h("div", { class: "sheet-wrap" }, sheet));
     const overlay = h("div", { class: "overlay" + (standalone ? " standalone" : ""), style: standalone ? "" : "display:none" }, frame);
     root.append(overlay);
@@ -1995,7 +2008,13 @@
 
     if (!standalone) {
       const onToggleMsg = (ev) => {
-        if (ev.source === window && ev.data && ev.data.__loudstickers === "togglePanel") toggle();
+        if (ev.source !== window || !ev.data) return;
+        if (ev.data.__loudstickers === "togglePanel") {
+          toggle();
+        } else if (ev.data.__loudstickers === "extensionReloaded") {
+          LS._bridgeDead = true;
+          reloadBanner.style.display = "";
+        }
       };
       LS._onToggleMsg = onToggleMsg;
       window.addEventListener("message", onToggleMsg);

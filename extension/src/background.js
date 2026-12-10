@@ -97,11 +97,20 @@ async function publishToOpenWhatsApp(msg) {
   }
 }
 
-chrome.runtime.onInstalled.addListener(async () => {
+chrome.runtime.onInstalled.addListener(async (details) => {
+  if (details && details.reason !== "install" && details.reason !== "update") return;
   try {
     const tabs = await chrome.tabs.query({ url: WA_URL + "*" });
     for (const tab of tabs) {
-      if (tab.id) ensureInjected(tab.id).catch(() => {});
+      if (!tab.id) continue;
+      try {
+        await ensureInjected(tab.id);
+      } catch (e) {
+        await logToStorage("warn", "background:reinjecao-aba", {
+          tabId: tab.id,
+          error: String((e && e.message) || e),
+        });
+      }
     }
   } catch (e) {
     /* ignora */

@@ -2,7 +2,7 @@
 // - Persiste logs em chrome.storage.local
 // - Encaminha comandos entre a página (mundo MAIN) e o service worker
 // - Permite enviar figurinhas do Estúdio Local diretamente para uma aba já aberta do WhatsApp Web
-// - Encerra timers, fila e listeners de forma segura se a extensão for recarregada (sem Extension context invalidated)
+// - Encerra timers, fila e listeners de forma segura se a extensão for recarregada
 (() => {
   if (window.__loudstickersBridge) return;
   window.__loudstickersBridge = true;
@@ -14,7 +14,7 @@
   let timer = null;
   let writing = Promise.resolve();
   let disposed = false;
-  const pendingPublish = new Map();
+  const pendingPublish = new Map(); // reqId -> { done, timeout }
 
   function isContextValid() {
     if (disposed) return false;
@@ -51,14 +51,33 @@
     } catch (e) {
       /* ignora */
     }
-    for (const [reqId, done] of pendingPublish.entries()) {
+    try {
+      delete window.__loudstickersBridge;
+      delete document.documentElement.dataset.loudstickersBridge;
+    } catch (e) {
+      /* ignora */
+    }
+    for (const [reqId, item] of pendingPublish.entries()) {
       pendingPublish.delete(reqId);
       try {
-        done({ ok: false, error: RELOAD_MSG });
+        if (item.timeout) clearTimeout(item.timeout);
+      } catch (e) {
+        /* ignora */
+      }
+      try {
+        item.done({ ok: false, error: RELOAD_MSG });
       } catch (e) {
         /* ignora */
       }
     }
+    try {
+      if (location.origin && location.origin !== "null") {
+        window.postMessage({ __loudstickers: "extensionReloaded" }, location.origin);
+      }
+    } catch (e) {
+      /* ignora */
+    }
+    console.debug("[LoudStickers] bridge encerrada após recarregamento da extensão.");
   }
 
   function safeSend(msg) {
@@ -71,7 +90,7 @@
       if (p && typeof p.then === "function") {
         return p.catch((err) => {
           const text = String((err && err.message) || err || "");
-          if (/context invalidated/i.test(text)) {
+          if (/context invalidated/i.test(text) || !isContextValid()) {
             teardown();
             return { ok: false, error: RELOAD_MSG };
           }
@@ -120,8 +139,13 @@
                   if (log.length > MAX_ENTRIES) {
                     log = log.slice(log.length - MAX_ENTRIES);
                   }
+                  if (!isContextValid()) {
+                    teardown();
+                    return resolve();
+                  }
                   chrome.storage.local.set({ log }, () => {
-                    safeLastError();
+                    if (!isContextValid()) teardown();
+                    else safeLastError();
                     resolve();
                   });
                 } catch (e) {
@@ -142,7 +166,7 @@
   }
 
   function onWindowMessage(ev) {
-    if (ev.source !== window) return;
+    if (ev.source !== window || disposed) return;
     const d = ev.data;
     if (!d || typeof d !== "object") return;
 
@@ -193,7 +217,8 @@
               }
               try {
                 chrome.storage.local.set({ log: [] }, () => {
-                  safeLastError();
+                  if (!isContextValid()) teardown();
+                  else safeLastError();
                   resolve();
                 });
               } catch (e) {
@@ -232,9 +257,14 @@
         }
       });
     } else if (d.__loudstickers === "publishStickerResult" && pendingPublish.has(d.reqId)) {
-      const done = pendingPublish.get(d.reqId);
+      const item = pendingPublish.get(d.reqId);
       pendingPublish.delete(d.reqId);
-      done({ ok: !!d.ok, error: d.error || null });
+      try {
+        if (item.timeout) clearTimeout(item.timeout);
+      } catch (e) {
+        /* ignora */
+      }
+      item.done({ ok: !!d.ok, error: d.error || null });
     }
   }
 
@@ -268,24 +298,24 @@
         }
         if (msg.loudstickers === "publishSticker") {
           const reqId = "pub_" + Date.now() + "_" + Math.random().toString(36).slice(2);
-          const timeout = setTimeout(() => {
-            if (pendingPublish.has(reqId)) {
-              pendingPublish.delete(reqId);
-              try {
-                sendResponse({ ok: false, error: "Tempo esgotado ao enviar no WhatsApp Web." });
-              } catch (e) {
-                teardown();
-              }
-            }
-          }, 60000);
-          pendingPublish.set(reqId, (res) => {
-            clearTimeout(timeout);
+          const reply = (res) => {
+            if (!isContextValid()) return;
             try {
               sendResponse(res);
             } catch (e) {
               teardown();
             }
-          });
+          };
+          const timeout = setTimeout(() => {
+            if (!pendingPublish.has(reqId)) return;
+            pendingPublish.delete(reqId);
+            if (!isContextValid()) {
+              teardown();
+              return;
+            }
+            reply({ ok: false, error: "Tempo esgotado ao enviar no WhatsApp Web." });
+          }, 60000);
+          pendingPublish.set(reqId, { done: reply, timeout });
           window.postMessage(
             {
               __loudstickers: "publishSticker",

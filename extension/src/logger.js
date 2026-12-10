@@ -87,7 +87,7 @@
       LS.entries.splice(0, LS.entries.length - MAX_MEM);
     }
     try {
-      if (location.origin && location.origin !== "null") {
+      if (!LS._bridgeDead && location.origin && location.origin !== "null") {
         window.postMessage({ __loudstickers: "log", entry }, location.origin);
       }
     } catch (e) {
@@ -174,6 +174,7 @@
         return Promise.resolve(LS.entries);
       }
     }
+    if (LS._bridgeDead) return Promise.resolve(LS.entries);
     return new Promise((resolve) => {
       const reqId = Math.random().toString(36).slice(2);
       const timer = setTimeout(() => {

@@ -3,6 +3,7 @@
 (() => {
   const LS = window.LoudStickers;
   if (!LS) return;
+  LS._bridgeDead = false;
 
   function b64ToBlob(b64, type) {
     const bin = atob(b64);
