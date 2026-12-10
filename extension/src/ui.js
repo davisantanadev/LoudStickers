@@ -49,6 +49,7 @@
 
     display: grid;
     grid-template-columns: 224px 1fr;
+    grid-template-rows: minmax(0, 1fr);
     width: min(1040px, 96vw);
     max-height: 94vh;
     background: var(--ground);
@@ -61,6 +62,7 @@
     transition: background-color 240ms cubic-bezier(.22,1,.36,1), color 240ms cubic-bezier(.22,1,.36,1), border-color 240ms cubic-bezier(.22,1,.36,1);
   }
   .overlay.standalone .frame {
+    grid-template-rows: auto;
     width: 100%;
     max-width: 1280px;
     max-height: none;
@@ -148,14 +150,17 @@
   .side-action svg { width: 15px; height: 15px; flex: none; }
 
   /* Folha de trabalho (White/Charcoal sheet inset 8px) */
-  .sheet-wrap { padding: 8px 8px 8px 0; display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+  .sheet-wrap { padding: 8px 8px 8px 0; display: flex; flex-direction: column; min-width: 0; min-height: 0; max-height: 100%; overflow: hidden; }
   .sheet {
     flex: 1;
+    min-height: 0;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 16px;
     padding: 20px 24px 22px;
-    overflow: auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
     min-width: 0;
   }
 
@@ -451,7 +456,7 @@
   .logbox .w { color: var(--warn); }
 
     @media (max-width: 780px) {
-      .frame { grid-template-columns: 1fr; max-height: 96vh; }
+      .frame { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); max-height: 96vh; }
       .sidebar { flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px 12px; gap: 8px; }
       .nav-group { flex-direction: row; flex-wrap: wrap; }
       .nav-label { display: none; }
