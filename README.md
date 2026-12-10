@@ -1,8 +1,6 @@
 <p align="center">
-  <img src="extension/assets/icons/icon-128.png" width="88" alt="Ícone LoudStickers">
+  <img src="docs/assets/header-loudstickers.gif" width="820" alt="LoudStickers — Figurinhas com som direto no navegador">
 </p>
-
-<h1 align="center">LoudStickers</h1>
 
 <p align="center">
   Estúdio local e extensão para Chrome, Edge e Brave para criar <b>figurinhas com som</b> (WebP animado + Ogg/Opus) e enviar pelo <b>WhatsApp Web</b>.<br>
