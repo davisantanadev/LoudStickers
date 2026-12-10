@@ -5,24 +5,24 @@
   "default_locale": "pt_BR",
   "description": "__MSG_extDesc__",
   "icons": {
-    "16": "icons/icon-16.png",
-    "32": "icons/icon-32.png",
-    "48": "icons/icon-48.png",
-    "128": "icons/icon-128.png"
+    "16": "assets/icons/icon-16.png",
+    "32": "assets/icons/icon-32.png",
+    "48": "assets/icons/icon-48.png",
+    "128": "assets/icons/icon-128.png"
   },
   "permissions": ["storage"],
   "host_permissions": ["https://web.whatsapp.com/*"],
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "src/background.js"
   },
   "action": {
     "default_title": "__MSG_actionTitle__",
     "default_icon": {
-      "16": "icons/icon-16.png",
-      "32": "icons/icon-32.png"
+      "16": "assets/icons/icon-16.png",
+      "32": "assets/icons/icon-32.png"
     }
   },
-  "options_page": "registro.html",
+  "options_page": "pages/registro.html",
   "content_scripts": [
     {
       "matches": ["https://web.whatsapp.com/*"],

@@ -40,7 +40,7 @@ chrome.action.onClicked.addListener(async (tab) => {
       await chrome.windows.update(waTab.windowId, { focused: true });
       return await togglePanelIn(waTab.id);
     }
-    await chrome.tabs.create({ url: chrome.runtime.getURL("index.html") });
+    await chrome.tabs.create({ url: chrome.runtime.getURL("pages/studio.html") });
   } catch (e) {
     await logToStorage("error", "background:erro-acao", {
       error: String((e && e.stack) || e),
@@ -53,7 +53,7 @@ chrome.runtime.onMessage.addListener((msg, sender) => {
   if (msg.loudstickers === "openLog") {
     chrome.runtime.openOptionsPage();
   } else if (msg.loudstickers === "openStudio") {
-    chrome.tabs.create({ url: chrome.runtime.getURL("index.html") });
+    chrome.tabs.create({ url: chrome.runtime.getURL("pages/studio.html") });
   } else if (msg.loudstickers === "openWhatsApp") {
     chrome.tabs.create({ url: WA_URL }).then((created) => {
       pendingOpen.add(created.id);

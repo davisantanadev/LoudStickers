@@ -108,9 +108,9 @@ $("clear").addEventListener("click", () => {
 
 $("studio").addEventListener("click", () => {
   if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.getURL) {
-    window.open(chrome.runtime.getURL("index.html"), "_blank");
+    window.open(chrome.runtime.getURL("pages/studio.html"), "_blank");
   } else {
-    window.open("index.html", "_blank");
+    window.open("studio.html", "_blank");
   }
 });
 

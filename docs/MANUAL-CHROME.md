@@ -40,7 +40,7 @@ git clone https://github.com/davisantanadev/LoudStickers.git
 1. Abra uma nova aba no Chrome e digite **`chrome://extensions`** na barra de endereços, depois pressione **Enter**.
 2. No canto superior direito, ative a chave **Modo do desenvolvedor** (*Developer mode*).
 3. Clique no botão **Carregar sem compactação** (*Load unpacked*) no canto superior esquerdo.
-4. Selecione a pasta que contém diretamente o arquivo `manifest.json` (por exemplo `LoudStickers-main` ou `LoudStickers`).
+4. Selecione a pasta **`extension`** dentro do projeto (ela contém diretamente o arquivo `manifest.json`).
 5. O cartão **LoudStickers — Figurinhas com Som** aparecerá ativo na lista.
 
 ---
@@ -72,13 +72,13 @@ Se quiser apenas criar e baixar arquivos `.webp` e `.ogg` direto no navegador:
 
 1. Abra a pasta do projeto.
 2. Dê um duplo clique em **`iniciar-loudstickers.bat`**.
-3. O navegador abrirá automaticamente em `http://127.0.0.1:8765/index.html`.
+3. O navegador abrirá automaticamente em `http://127.0.0.1:8765/pages/studio.html`.
 
 ---
 
 ## Resolução rápida de problemas
 
-- **Erro "Arquivo de manifesto ausente ou ilegível":** você selecionou a pasta externa em vez da pasta que contém `manifest.json`. Abra a subpasta `LoudStickers-main` e selecione-a.
+- **Erro "Arquivo de manifesto ausente ou ilegível":** você selecionou a pasta raiz em vez da subpasta **`extension`**. Entre na pasta `LoudStickers-main` e selecione a subpasta **`extension`** (que contém `manifest.json`).
 - **Clique no ícone não abre o painel no WhatsApp Web:** recarregue a aba do WhatsApp Web (`F5`).
 - **Atualizar para uma nova versão:** baixe o novo `.zip`, substitua os arquivos na mesma pasta e clique no botão **Recarregar (↻)** no cartão do LoudStickers em `chrome://extensions`.
 - **Diagnóstico:** clique em **Diagnóstico e registro** no rodapé do painel (ou botão direito no ícone da extensão → **Opções**) para visualizar ou baixar o arquivo `.json` de diagnóstico.

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="icons/icon-128.png" width="88" alt="Ícone LoudStickers">
+  <img src="extension/assets/icons/icon-128.png" width="88" alt="Ícone LoudStickers">
 </p>
 
 <h1 align="center">LoudStickers</h1>
@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/davisantanadev/LoudStickers/archive/refs/heads/main.zip"><b>Baixar ZIP direto</b></a> ·
-  <a href="MANUAL-CHROME.md"><b>Manual completo no Chrome</b></a> ·
+  <a href="docs/MANUAL-CHROME.md"><b>Manual completo no Chrome</b></a> ·
   <a href="https://web.whatsapp.com"><b>Abrir WhatsApp Web</b></a>
 </p>
 
@@ -33,7 +33,7 @@
 
 ## Instalação rápida no Google Chrome
 
-> Guia completo passo a passo disponível em **[MANUAL-CHROME.md](MANUAL-CHROME.md)**.
+> Guia completo passo a passo disponível em **[docs/MANUAL-CHROME.md](docs/MANUAL-CHROME.md)**.
 
 1. **Baixe o projeto:**
    - Download direto: **[LoudStickers (.zip)](https://github.com/davisantanadev/LoudStickers/archive/refs/heads/main.zip)** (descompacte em uma pasta fixa), ou:
@@ -45,7 +45,7 @@
    - Edge: `edge://extensions`
    - Brave: `brave://extensions`
 3. Ative o **Modo do desenvolvedor** no canto superior direito.
-4. Clique em **Carregar sem compactação** e selecione a pasta que contém o arquivo `manifest.json`.
+4. Clique em **Carregar sem compactação** e selecione a pasta **`extension`** (que contém o arquivo `manifest.json`).
 5. Fixe o ícone do **LoudStickers** na barra do navegador e abra o **[WhatsApp Web](https://web.whatsapp.com)**.
 
 ---
@@ -53,28 +53,26 @@
 ## Rodar no navegador sem instalar extensão
 
 1. Dê um duplo clique em **`iniciar-loudstickers.bat`**.
-2. O navegador abrirá automaticamente em `http://127.0.0.1:8765/index.html`.
+2. O navegador abrirá automaticamente em `http://127.0.0.1:8765/pages/studio.html`.
 3. Crie, visualize e baixe seus arquivos `.webp` e `.ogg` 100% localmente.
 
 ---
 
 ## Estrutura do projeto
 
-- `manifest.json` — Manifesto V3 da extensão
-- `_locales/pt_BR/messages.json` — Nome e descrição em Português (BR)
-- `background.js` — Service worker (alterna painel no WhatsApp Web ou abre o Estúdio Local)
-- `src/bridge.js` — Ponte isolada para armazenamento local de logs
-- `src/logger.js` — Registro de eventos com mascaramento automático de telefones
-- `src/i18n.js` — Textos da interface em PT-BR
-- `src/convert.js` — Motor local de captura, WebP animado, EXIF `0x5741` e Ogg/Opus (WebCodecs)
-- `src/wa.js` — Integração com módulos internos do WhatsApp Web
-- `src/ui.js` — Interface Shadow DOM (Framed Sheet, Modo Claro/Escuro, Zoom e faixa 10 s arrastável)
-- `src/main.js` — Inicialização no WhatsApp Web
-- `index.html` / `studio.js` — Estúdio Local independente no navegador
-- `registro.html` / `registro.js` — Visualizador de diagnóstico
-- `iniciar-loudstickers.bat` — Atalho para rodar o Estúdio Local sem deploy
-- `MANUAL-CHROME.md` — Manual completo de instalação e configuração no Chrome
-- `icons/` — Ícones personalizados SVG e PNG do LoudStickers
+```text
+LoudStickers/
+├── docs/
+│   └── MANUAL-CHROME.md          # Manual completo de instalação no Chrome
+├── extension/                    # Pasta carregada no Chrome ("Carregar sem compactação")
+│   ├── manifest.json             # Manifesto V3 da extensão
+│   ├── _locales/pt_BR/           # Nome e descrição em Português (BR)
+│   ├── assets/icons/             # Ícones personalizados SVG e PNG
+│   ├── pages/                    # Estúdio Local (studio.html) e diagnóstico (registro.html)
+│   └── src/                      # Service worker, bridge, motor WebP/Opus, integração WA e UI
+├── iniciar-loudstickers.bat      # Atalho para abrir o Estúdio Local sem deploy
+└── README.md
+```
 
 ---
 
