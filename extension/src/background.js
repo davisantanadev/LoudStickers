@@ -97,6 +97,17 @@ async function publishToOpenWhatsApp(msg) {
   }
 }
 
+chrome.runtime.onInstalled.addListener(async () => {
+  try {
+    const tabs = await chrome.tabs.query({ url: WA_URL + "*" });
+    for (const tab of tabs) {
+      if (tab.id) ensureInjected(tab.id).catch(() => {});
+    }
+  } catch (e) {
+    /* ignora */
+  }
+});
+
 chrome.action.onClicked.addListener(async (tab) => {
   try {
     if (tab && tab.url && tab.url.startsWith(WA_URL)) {

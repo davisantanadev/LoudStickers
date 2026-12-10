@@ -600,7 +600,19 @@
   const baseName = (f) => (f && f.name.replace(/\.[^.]+$/, "")) || "loudsticker";
 
   function mount(opts = {}) {
-    if (document.getElementById("loudstickers-root")) return;
+    const oldRoot = document.getElementById("loudstickers-root");
+    let wasOpen = false;
+    if (oldRoot) {
+      try {
+        const oldOv = oldRoot.shadowRoot && oldRoot.shadowRoot.querySelector(".overlay");
+        wasOpen = !!(oldOv && oldOv.style.display !== "none");
+      } catch (e) { /* ignora */ }
+      oldRoot.remove();
+    }
+    if (LS._onToggleMsg) {
+      window.removeEventListener("message", LS._onToggleMsg);
+      LS._onToggleMsg = null;
+    }
     const standalone =
       typeof opts.standalone === "boolean" ? opts.standalone : location.hostname !== "web.whatsapp.com";
     const canSendWA = () => !standalone && !!(LS.wa && LS.wa.hasLoader && LS.wa.hasLoader());
@@ -1982,13 +1994,16 @@
     const toggle = () => (overlay.style.display === "none" ? open() : close());
 
     if (!standalone) {
-      window.addEventListener("message", (ev) => {
+      const onToggleMsg = (ev) => {
         if (ev.source === window && ev.data && ev.data.__loudstickers === "togglePanel") toggle();
-      });
+      };
+      LS._onToggleMsg = onToggleMsg;
+      window.addEventListener("message", onToggleMsg);
       closeBtn.addEventListener("click", close);
       overlay.addEventListener("click", (e) => {
         if (e.target === overlay) close();
       });
+      if (wasOpen) open();
     }
 
     LS.togglePanel = toggle;

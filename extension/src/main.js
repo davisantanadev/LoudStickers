@@ -1,8 +1,8 @@
 // Inicialização da extensão LoudStickers dentro do WhatsApp Web.
+// Suporta atualização a quente (hot-reload) sem precisar recarregar a aba do WhatsApp Web.
 (() => {
   const LS = window.LoudStickers;
-  if (!LS || LS._started) return;
-  LS._started = true;
+  if (!LS) return;
 
   function b64ToBlob(b64, type) {
     const bin = atob(b64);
@@ -28,7 +28,10 @@
   }
 
   // Recebe figurinhas enviadas do Estúdio Local e publica direto no WhatsApp Web
-  window.addEventListener("message", async (ev) => {
+  if (LS._onPublishMsg) {
+    window.removeEventListener("message", LS._onPublishMsg);
+  }
+  const onPublishMsg = async (ev) => {
     if (ev.source !== window) return;
     const d = ev.data;
     if (!d || d.__loudstickers !== "publishSticker") return;
@@ -53,21 +56,28 @@
         location.origin
       );
     }
-  });
+  };
+  LS._onPublishMsg = onPublishMsg;
+  window.addEventListener("message", onPublishMsg);
 
-  (async () => {
-    try {
-      LS.mountUI({ standalone: false });
-    } catch (e) {
-      LS.error("ui:erro-montagem", e);
-    }
-    try {
-      const ms = await waitForWA();
-      LS.info("wa:pronto", { ms });
-      await new Promise((r) => setTimeout(r, 8000));
-      await LS.wa.diagnose();
-    } catch (e) {
-      LS.error("wa:nao-pronto", e);
-    }
-  })();
+  // Sempre remonta a UI com a versão mais recente (substitui popup antigo se houver)
+  try {
+    LS.mountUI({ standalone: false });
+  } catch (e) {
+    LS.error("ui:erro-montagem", e);
+  }
+
+  if (!LS._waBooted) {
+    LS._waBooted = true;
+    (async () => {
+      try {
+        const ms = await waitForWA();
+        LS.info("wa:pronto", { ms });
+        await new Promise((r) => setTimeout(r, 8000));
+        await LS.wa.diagnose();
+      } catch (e) {
+        LS.error("wa:nao-pronto", e);
+      }
+    })();
+  }
 })();
