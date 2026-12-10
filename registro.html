@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>LoudStickers — Registro de Diagnóstico</title>
+  <link rel="icon" type="image/png" href="icons/icon-32.png">
+  <style>
+    body {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px;
+      font: 13.5px "IBM Plex Sans", system-ui, "Segoe UI", sans-serif;
+      background: #edf1f5;
+      color: #131416;
+      transition: background-color 240ms ease, color 240ms ease;
+    }
+    body.dark { background: #0e1116; color: #eef2f6; }
+    .card {
+      background: #ffffff;
+      border: 1px solid #dfe4ea;
+      border-radius: 14px;
+      padding: 18px 20px;
+      transition: background-color 240ms ease, border-color 240ms ease;
+    }
+    body.dark .card { background: #161b22; border-color: #27303c; }
+    h1 { font-size: 18px; margin: 0 0 6px; font-weight: 600; }
+    .hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .row { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
+    button {
+      height: 32px;
+      padding: 0 13px;
+      border-radius: 6px;
+      border: 1px solid #c7cfd8;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      font: inherit;
+      font-size: 12.5px;
+    }
+    body.dark button { border-color: #3a4554; }
+    button.main {
+      background: #1b6c80;
+      color: #fff;
+      border-color: #1b6c80;
+      font-weight: 600;
+    }
+    #summary { font-size: 12px; opacity: .78; font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace; }
+    #log {
+      height: calc(100vh - 210px);
+      overflow: auto;
+      font: 11.5px/1.45 "IBM Plex Mono", ui-monospace, Consolas, monospace;
+      background: #f5f7fa;
+      border: 1px solid #dfe4ea;
+      padding: 10px 12px;
+      border-radius: 8px;
+      white-space: pre-wrap;
+    }
+    body.dark #log { background: #1c222b; border-color: #27303c; }
+    .e { color: #c4242a; }
+    body.dark .e { color: #f87171; }
+    .w { color: #92400e; }
+    body.dark .w { color: #f5b942; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="hdr">
+      <h1 id="title">LoudStickers — Registro de Diagnóstico</h1>
+      <button id="themeBtn">Modo escuro</button>
+    </div>
+    <div id="desc" style="font-size:12.5px;margin-bottom:6px">
+      Registro local de eventos e diagnóstico. Números de telefone são mascarados automaticamente.
+    </div>
+    <div id="summary">Carregando…</div>
+    <div class="row">
+      <button class="main" id="dl">Baixar registro (.json)</button>
+      <button id="copy">Copiar JSON</button>
+      <button id="errors">Só erros e avisos</button>
+      <button id="clear">Limpar registro</button>
+      <button id="studio">Abrir Estúdio Local</button>
+    </div>
+    <div id="log"></div>
+  </div>
+  <script src="src/i18n.js"></script>
+  <script src="registro.js"></script>
+</body>
+</html>

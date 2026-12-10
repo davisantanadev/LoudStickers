@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Base quadrada arredondada flat (studio teal) -->
+  <rect x="6" y="6" width="116" height="116" rx="24" fill="#1b6c80"/>
+  <!-- Corpo da figurinha com dobra angular no canto inferior direito -->
+  <path d="M26 24 h64 a10 10 0 0 1 10 10 v44 l-26 26 h-48 a10 10 0 0 1 -10 -10 v-60 a10 10 0 0 1 10 -10 z" fill="#ffffff"/>
+  <path d="M100 78 l-26 26 v-16 a10 10 0 0 1 10 -10 z" fill="#b9dce4"/>
+  <!-- Barras acústicas / equalizador LoudStickers (teal + âmbar) -->
+  <rect x="33" y="54" width="9" height="24" rx="4.5" fill="#1b6c80"/>
+  <rect x="48" y="38" width="9" height="48" rx="4.5" fill="#1b6c80"/>
+  <rect x="63" y="46" width="9" height="36" rx="4.5" fill="#e59a28"/>
+  <rect x="78" y="56" width="9" height="20" rx="4.5" fill="#1b6c80"/>
+</svg>

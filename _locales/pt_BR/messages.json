@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "LoudStickers — Figurinhas com Som"
+  },
+  "extDesc": {
+    "message": "Crie figurinhas com som (WebP + Opus) a partir de vídeos, imagens ou GIFs direto no navegador e envie pelo WhatsApp Web."
+  },
+  "actionTitle": {
+    "message": "Abrir LoudStickers"
+  }
+}
