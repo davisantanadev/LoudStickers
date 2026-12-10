@@ -103,10 +103,10 @@
   .sidebar {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: flex-start;
     padding: 18px 12px 14px;
     background: var(--ground);
-    gap: 16px;
+    gap: 14px;
   }
   .overlay.standalone .sidebar {
     position: sticky;
@@ -126,7 +126,7 @@
   .nav-group { display: flex; flex-direction: column; gap: 3px; }
   .nav-label { font-size: 12px; color: var(--muted); padding: 6px 10px 4px; font-weight: 500; }
   .nav-btn {
-    display: flex; align-items: center; gap: 9px; width: 100%;
+    display: flex; align-items: center; justify-content: flex-start; gap: 9px; width: 100%;
     text-align: left; border: none; background: transparent; color: var(--muted);
     padding: 8px 10px; border-radius: 8px; font-size: 13.5px; font-weight: 500; cursor: pointer;
   }
@@ -136,11 +136,11 @@
   .nav-btn.on .nav-dot { background: var(--accent); }
 
   .side-foot {
-    display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid var(--rule);
+    display: flex; flex-direction: column; gap: 4px; padding-top: 12px; border-top: 1px solid var(--rule);
   }
   .side-action {
-    display: flex; align-items: center; gap: 8px; width: 100%;
-    padding: 7px 10px; border-radius: 8px; border: 1px solid transparent;
+    display: flex; align-items: center; justify-content: flex-start; gap: 8px; width: 100%;
+    padding: 8px 10px; border-radius: 8px; border: 1px solid transparent;
     background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 500;
     text-decoration: none; cursor: pointer;
   }
@@ -204,75 +204,137 @@
   .mono { font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; }
   .note { color: var(--warn); font-size: 12.5px; margin-top: 6px; }
 
-  button { font: inherit; cursor: pointer; }
-  button:disabled { opacity: .42; cursor: default; }
+  button {
+    font: inherit; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    white-space: nowrap; user-select: none;
+    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 120ms ease, opacity 160ms ease;
+  }
+  button:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+  button:active:not(:disabled) { transform: scale(.97); }
+  button:disabled { opacity: .42; cursor: not-allowed; box-shadow: none !important; transform: none !important; }
+
   .act {
-    height: 34px; padding: 0 16px; border-radius: 6px; border: 1px solid var(--text);
-    background: var(--text); color: var(--surface); font-size: 13px; font-weight: 500;
+    height: 36px; padding: 0 16px; border-radius: 9px; border: 1px solid var(--text);
+    background: var(--text); color: var(--surface); font-size: 13px; font-weight: 600;
+    box-shadow: 0 1px 2px rgba(0,0,0,.10);
   }
-  .act:hover:not(:disabled) { opacity: .88; }
+  .act:hover:not(:disabled) { opacity: .9; transform: translateY(-1px); box-shadow: 0 4px 10px rgba(0,0,0,.14); }
+
   .act-accent {
-    height: 34px; padding: 0 16px; border-radius: 6px; border: 1px solid var(--accent);
-    background: var(--accent); color: var(--accent-fg); font-size: 13px; font-weight: 600;
+    height: 38px; padding: 0 18px; border-radius: 9px; border: 1px solid rgba(255,255,255,.12);
+    background: var(--accent); color: var(--accent-fg); font-size: 13.5px; font-weight: 600;
+    letter-spacing: -0.01em;
+    box-shadow: 0 2px 6px rgba(27, 108, 128, .28), inset 0 1px 0 rgba(255,255,255,.18);
   }
-  .act-accent:hover:not(:disabled) { opacity: .9; }
+  .act-accent:hover:not(:disabled) {
+    filter: brightness(1.07);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(27, 108, 128, .34), inset 0 1px 0 rgba(255,255,255,.22);
+  }
+
   .sec {
-    height: 30px; padding: 0 11px; border-radius: 6px; border: 1px solid var(--control);
+    height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border);
     background: var(--surface); color: var(--text); font-size: 12.5px; font-weight: 500;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04);
   }
-  .sec:hover:not(:disabled) { background: var(--active); }
-  .icon-btn { width: 30px; height: 30px; padding: 0; text-align: center; }
+  .sec:hover:not(:disabled) {
+    background: var(--active); border-color: var(--control);
+    transform: translateY(-0.5px); box-shadow: 0 2px 5px rgba(0,0,0,.06);
+  }
+  .sec.play-btn {
+    height: 33px; padding: 0 14px; font-weight: 600;
+    border-color: var(--control);
+  }
+  .sec.play-btn:hover:not(:disabled) {
+    border-color: var(--accent); color: var(--accent); background: var(--accent-soft);
+  }
+  .icon-btn { width: 32px; height: 32px; padding: 0; font-size: 15px; font-weight: 600; }
 
   input[type=text] {
-    width: 220px; height: 32px; padding: 0 10px; border-radius: 6px;
+    width: 220px; height: 34px; padding: 0 11px; border-radius: 8px;
     border: 1px solid var(--control); background: var(--surface); color: var(--text); font: inherit;
   }
   input[type=text].emoji-in { width: 76px; text-align: center; }
   input[type=number] {
-    width: 82px; height: 30px; padding: 0 8px; border-radius: 6px;
+    width: 82px; height: 32px; padding: 0 8px; border-radius: 8px;
     border: 1px solid var(--control); background: var(--surface); color: var(--text);
     font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; font-variant-numeric: tabular-nums;
   }
   input[type=range] { accent-color: var(--accent); cursor: pointer; }
   select {
-    height: 32px; padding: 0 10px; border-radius: 6px;
+    height: 34px; padding: 0 11px; border-radius: 8px;
     border: 1px solid var(--control); background: var(--surface); color: var(--text); font: inherit; max-width: 100%;
+    cursor: pointer;
   }
-  .meta { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; margin: 8px 0 12px; }
+  .meta-row {
+    display: grid; grid-template-columns: 1fr 1fr 78px; gap: 8px;
+    align-items: center; margin: 0 0 12px;
+  }
+  .meta-row input[type=text] { width: 100%; }
   label.chk { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; cursor: pointer; }
 
-  /* Etapa 2: Campo preto grande com controle de Zoom */
+  /* Palco quadriculado cinza escuro com arraste (pan) e zoom no scroll */
   .stage-shell {
     border-radius: 10px;
     border: 1px solid var(--border);
-    background: var(--stage-bg);
+    background: #181b21;
     overflow: hidden;
   }
   .vstage {
     position: relative;
     width: 100%;
-    height: 400px;
-    min-height: 320px;
-    background: var(--stage-bg);
-    overflow: auto;
+    height: 380px;
+    min-height: 280px;
+    background-color: #16191f;
+    background-image:
+      linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+    background-size: 48px 48px;
+    background-position: 0 0;
+    overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
   }
-  .vstage-zoom {
+  .vstage.panning { cursor: grabbing; }
+  .vstage-inner {
     position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     transform-origin: center center;
-    transition: transform 140ms ease-out;
+    will-change: transform;
   }
   .vstage video {
     display: block;
     max-width: 100%;
-    max-height: 392px;
-    background: var(--stage-bg);
+    max-height: 372px;
+    background: transparent;
+    pointer-events: none;
+    box-shadow: 0 8px 28px rgba(0,0,0,.45);
+    transition: width 180ms ease, height 180ms ease;
   }
+  .vstage video.squish-1x1 {
+    width: 356px;
+    height: 356px;
+    object-fit: fill;
+  }
+  .stage-hud {
+    position: absolute; right: 10px; bottom: 10px; z-index: 4;
+    height: 26px; padding: 0 10px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.16);
+    background: rgba(18, 21, 27, .78); color: #e2e8f0;
+    font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    font-size: 11.5px; font-weight: 500;
+    backdrop-filter: blur(6px);
+  }
+  .stage-hud:hover { background: rgba(28, 33, 42, .92); color: #ffffff; }
   .crop-layer { position: absolute; pointer-events: none; overflow: hidden; }
   .crop-box {
     position: absolute; border: 2px solid var(--accent);
@@ -285,17 +347,22 @@
   }
   .stage-bar {
     display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
-    padding: 8px 12px; background: var(--surface); border-top: 1px solid var(--border);
+    padding: 9px 12px; background: var(--surface); border-top: 1px solid var(--border);
   }
-  .zoom-ctrl { display: flex; align-items: center; gap: 6px; }
-  .zoom-range { width: 110px; }
-  .zoom-val { min-width: 42px; text-align: right; font-size: 12px; color: var(--muted); }
+  .bar-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .transport {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    margin-top: 12px;
+  }
+  .range-readout { display: inline-flex; align-items: center; gap: 8px; }
 
   .thumb {
-    width: 168px; height: 168px; object-fit: contain; border-radius: 8px;
+    width: 168px; height: 168px; object-fit: contain; border-radius: 10px;
     border: 1px solid var(--border);
     background: repeating-conic-gradient(#cbd5e1 0 25%, #f1f5f9 0 50%) 50% / 16px 16px;
   }
+  .thumb.squish-1x1 { object-fit: fill; }
+  .thumb.crop-1x1 { object-fit: cover; }
   .frame.dark .thumb {
     background: repeating-conic-gradient(#26303d 0 25%, #18202a 0 50%) 50% / 16px 16px;
   }
@@ -337,25 +404,28 @@
     background: var(--amber); pointer-events: none; z-index: 3;
   }
   .times { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin: 0 8px; }
-  .trim { display: grid; grid-template-columns: auto auto 1fr; gap: 8px 12px; align-items: center; margin-top: 8px; }
 
-  .seg { display: inline-flex; border: 1px solid var(--control); border-radius: 6px; overflow: hidden; background: var(--surface); }
-  .seg button { border: none; padding: 0 11px; height: 28px; background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 500; }
-  .seg button.on { background: var(--accent); color: var(--accent-fg); }
+  .seg {
+    display: inline-flex; gap: 3px; padding: 3px;
+    border: 1px solid var(--border); border-radius: 10px; background: var(--active);
+  }
+  .seg button {
+    border: none; padding: 0 12px; height: 28px; border-radius: 7px;
+    background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 500;
+  }
+  .seg button:hover:not(:disabled):not(.on) { color: var(--text); background: rgba(128,128,128,.08); }
+  .seg button.on {
+    background: var(--accent); color: var(--accent-fg); font-weight: 600;
+    box-shadow: 0 1px 3px rgba(0,0,0,.16);
+  }
+
+  .auto-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 11px; border-radius: 999px;
+    background: var(--ok-bg); color: var(--ok); font-weight: 600; font-size: 12px;
+  }
 
   .summary { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; margin: 6px 0; font-size: 13px; }
-
-  table.grid { border-collapse: separate; border-spacing: 3px; margin: 8px 0; font-size: 11.5px; font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; }
-  table.grid th { color: var(--muted); font-weight: 500; padding: 3px 5px; text-align: center; }
-  table.grid th.side { text-align: right; }
-  table.grid td button { width: 54px; height: 28px; border-radius: 5px; border: 1px solid transparent; font-size: 11.5px; background: transparent; color: var(--no); }
-  table.grid td button.ok { background: var(--ok-bg); color: var(--text); }
-  table.grid td button.baja { background: var(--warn-bg); color: var(--text); }
-  table.grid td button.no, table.grid td button.fuera { cursor: default; opacity: .55; }
-  table.grid td button.sel { border-color: var(--text); font-weight: 600; }
-
-  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 6px; }
-  .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; }
 
   .stale { color: var(--warn); font-size: 12.5px; font-weight: 500; }
   .bar { height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; margin-top: 8px; }
@@ -374,17 +444,18 @@
   .logbox .e { color: var(--err); }
   .logbox .w { color: var(--warn); }
 
-  @media (max-width: 780px) {
-    .frame { grid-template-columns: 1fr; max-height: 96vh; }
-    .sidebar { flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px 12px; gap: 8px; }
-    .nav-group { flex-direction: row; flex-wrap: wrap; }
-    .nav-label { display: none; }
-    .nav-btn { width: auto; padding: 6px 10px; }
-    .side-foot { flex-direction: row; border-top: none; padding-top: 0; }
-    .side-action { width: auto; }
-    .sheet-wrap { padding: 0 8px 8px; }
-    .vstage { height: 280px; min-height: 220px; }
-  }
+    @media (max-width: 780px) {
+      .frame { grid-template-columns: 1fr; max-height: 96vh; }
+      .sidebar { flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px 12px; gap: 8px; }
+      .nav-group { flex-direction: row; flex-wrap: wrap; }
+      .nav-label { display: none; }
+      .nav-btn { width: auto; padding: 6px 10px; }
+      .side-foot { flex-direction: row; border-top: none; padding-top: 0; }
+      .side-action { width: auto; }
+      .sheet-wrap { padding: 0 8px 8px; }
+      .vstage { height: 280px; min-height: 220px; }
+      .meta-row { grid-template-columns: 1fr 1fr; }
+    }
   `;
 
   function h(tag, props, ...children) {
@@ -565,7 +636,7 @@
     };
 
     // ============================================================ linha do tempo (máx 10s + arrastar barra)
-    function makeTrimmer(kind, hintKey) {
+    function makeTrimmer(kind) {
       const isVideo = kind === "video";
       const media = isVideo ? h("video", { playsInline: true, preload: "auto" }) : h("audio", { preload: "auto" });
       const wave = isVideo ? null : h("canvas");
@@ -580,25 +651,18 @@
         "trim.trackTitle"
       );
       const tLeft = h("span", { class: "mono" }), tRight = h("span", { class: "mono" });
-      const playSegBtn = tr(h("button", { class: "sec" }), "textContent", "trim.playSeg");
-      const playCurBtn = tr(h("button", { class: "sec" }), "textContent", "trim.playCur");
-      const playEndBtn = tr(h("button", { class: "sec" }), "textContent", "trim.playEnd");
-      const curLbl = h("span", { class: "muted mono grow", style: "text-align:right" });
-      const startNum = h("input", { type: "number", min: 0, step: 0.01 });
-      const endNum = h("input", { type: "number", min: 0, step: 0.01 });
-      const startCur = tr(tr(h("button", { class: "sec" }), "textContent", "trim.useCursor"), "title", "trim.useCursorStart");
-      const endCur = tr(tr(h("button", { class: "sec" }), "textContent", "trim.useCursor"), "title", "trim.useCursorEnd");
+      const playSegBtn = tr(h("button", { class: "sec play-btn" }), "textContent", "trim.playSeg");
+      const rangeLbl = h("span", { class: "muted mono" });
       const lenLbl = h("span", { class: "limit-tag" });
       const tState = {
         start: 0, end: 0, playhead: 0, stopAt: null, dur: 0, offset: 0,
-        url: null, peaks: null, peakMax: 1, muted: false, cropMode: "off", crop: null, zoom: 1,
+        url: null, peaks: null, peakMax: 1, muted: false, cropMode: "off", crop: null, frameMode: "ajustar",
+        zoom: 1, panX: 0, panY: 0,
       };
       const listeners = new Set();
       const emit = () => listeners.forEach((fn) => fn());
-      const mkStep = (txt, titleKey, fn) => tr(h("button", { class: "sec icon-btn", textContent: txt, onclick: fn }), "title", titleKey);
-      const hintEl = hintKey ? tr(h("div", { class: "muted", style: "margin-top:8px" }), "textContent", hintKey) : null;
 
-      let stageShell = null, layoutCrop = () => {};
+      let stageShell = null, layoutCrop = () => {}, resetView = () => {}, frameSlot = null;
       if (isVideo) {
         const cropLayer = h("div", { class: "crop-layer", style: "display:none" });
         const cropBox = h("div", { class: "crop-box" });
@@ -612,32 +676,71 @@
         }
         cropLayer.append(cropBox);
 
-        const zoomWrap = h("div", { class: "vstage-zoom" }, media, cropLayer);
-        const vstage = h("div", { class: "vstage" }, zoomWrap);
+        const stageInner = h("div", { class: "vstage-inner" }, media, cropLayer);
+        const stageHud = h("button", { class: "stage-hud", style: "display:none", title: "Clique para centralizar (100%)" });
+        const vstage = h("div", { class: "vstage" }, stageInner, stageHud);
 
-        // Barra de zoom + recorte acoplada ao campo preto ampliado
-        const zOutBtn = tr(h("button", { class: "sec icon-btn", textContent: "−" }), "title", "zoom.out");
-        const zRange = h("input", { type: "range", class: "zoom-range", min: 100, max: 300, step: 10, value: 100 });
-        const zInBtn = tr(h("button", { class: "sec icon-btn", textContent: "+" }), "title", "zoom.in");
-        const zResetBtn = h("button", { class: "sec mono", textContent: "100%", title: "Redefinir zoom para 100%" });
-
-        const setZoom = (pct) => {
-          const clamped = Math.max(100, Math.min(300, Math.round(pct / 10) * 10));
-          tState.zoom = clamped / 100;
-          zRange.value = String(clamped);
-          zResetBtn.textContent = clamped + "%";
-          zoomWrap.style.transform = `scale(${tState.zoom})`;
-          layoutCrop();
+        const applyTransform = () => {
+          stageInner.style.transform = `translate(${tState.panX}px, ${tState.panY}px) scale(${tState.zoom})`;
+          vstage.style.backgroundPosition = `${tState.panX}px ${tState.panY}px`;
+          const moved = Math.abs(tState.zoom - 1) > 0.01 || Math.abs(tState.panX) > 2 || Math.abs(tState.panY) > 2;
+          stageHud.style.display = moved ? "" : "none";
+          stageHud.textContent = `${Math.round(tState.zoom * 100)}% · Resetar`;
         };
-        zOutBtn.addEventListener("click", () => setZoom(tState.zoom * 100 - 20));
-        zInBtn.addEventListener("click", () => setZoom(tState.zoom * 100 + 20));
-        zResetBtn.addEventListener("click", () => setZoom(100));
-        zRange.addEventListener("input", () => setZoom(+zRange.value));
+        resetView = () => {
+          tState.zoom = 1;
+          tState.panX = 0;
+          tState.panY = 0;
+          applyTransform();
+        };
+        stageHud.addEventListener("pointerdown", (ev) => ev.stopPropagation());
+        stageHud.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          resetView();
+        });
+
+        // Zoom com o scroll do mouse centrado no ponteiro
         vstage.addEventListener("wheel", (ev) => {
-          if (!ev.ctrlKey) return;
+          if (!tState.dur) return;
           ev.preventDefault();
-          setZoom(tState.zoom * 100 + (ev.deltaY < 0 ? 20 : -20));
+          const r = vstage.getBoundingClientRect();
+          const mx = ev.clientX - r.left - r.width / 2;
+          const my = ev.clientY - r.top - r.height / 2;
+          const oldZ = tState.zoom;
+          const factor = ev.deltaY < 0 ? 1.12 : 1 / 1.12;
+          const newZ = Math.max(0.4, Math.min(4, oldZ * factor));
+          const k = newZ / oldZ;
+          tState.panX = mx - (mx - tState.panX) * k;
+          tState.panY = my - (my - tState.panY) * k;
+          tState.zoom = newZ;
+          applyTransform();
         }, { passive: false });
+
+        // Arrastar o palco com o botão esquerdo do mouse
+        let panDrag = null;
+        vstage.addEventListener("pointerdown", (ev) => {
+          if (ev.button !== 0 || !tState.dur) return;
+          ev.preventDefault();
+          panDrag = { sx: ev.clientX, sy: ev.clientY, ox: tState.panX, oy: tState.panY };
+          vstage.classList.add("panning");
+          vstage.setPointerCapture(ev.pointerId);
+        });
+        vstage.addEventListener("pointermove", (ev) => {
+          if (!panDrag) return;
+          tState.panX = panDrag.ox + (ev.clientX - panDrag.sx);
+          tState.panY = panDrag.oy + (ev.clientY - panDrag.sy);
+          applyTransform();
+        });
+        const endPan = () => {
+          panDrag = null;
+          vstage.classList.remove("panning");
+        };
+        vstage.addEventListener("pointerup", endPan);
+        vstage.addEventListener("pointercancel", endPan);
+        vstage.addEventListener("dblclick", (ev) => {
+          if (ev.target === cropBox || cropBox.contains(ev.target)) return;
+          resetView();
+        });
 
         const btnOff = tr(h("button"), "textContent", "crop.off");
         const btnFree = tr(h("button"), "textContent", "crop.free");
@@ -645,12 +748,9 @@
         const resetBtn = tr(h("button", { class: "sec", style: "display:none" }), "textContent", "crop.reset");
         const sizeLbl = h("span", { class: "muted mono" });
 
-        const stageBar = h(
-          "div",
-          { class: "stage-bar" },
-          h("div", { class: "row", style: "margin:0" }, tr(h("span", { class: "muted" }), "textContent", "crop.label"), h("span", { class: "seg" }, btnOff, btnFree, btnSq), resetBtn, sizeLbl),
-          h("div", { class: "zoom-ctrl" }, tr(h("span", { class: "muted" }), "textContent", "zoom.label"), zOutBtn, zRange, zInBtn, zResetBtn)
-        );
+        frameSlot = h("div", { class: "bar-group" });
+        const cropGroup = h("div", { class: "bar-group" }, tr(h("span", { class: "muted" }), "textContent", "crop.label"), h("span", { class: "seg" }, btnOff, btnFree, btnSq), resetBtn, sizeLbl);
+        const stageBar = h("div", { class: "stage-bar" }, frameSlot, cropGroup);
         stageShell = h("div", { class: "stage-shell" }, vstage, stageBar);
 
         const videoRect = () => {
@@ -674,6 +774,7 @@
 
         layoutCrop = () => {
           const on = tState.cropMode !== "off" && tState.dur > 0;
+          media.classList.toggle("squish-1x1", !on && tState.frameMode === "enquadrar" && tState.dur > 0);
           btnOff.classList.toggle("on", tState.cropMode === "off");
           btnFree.classList.toggle("on", tState.cropMode === "free");
           btnSq.classList.toggle("on", tState.cropMode === "1:1");
@@ -781,30 +882,12 @@
         isVideo ? stageShell : null,
         track,
         h("div", { class: "times" }, tLeft, tRight),
-        h("div", { class: "row" }, playSegBtn, playCurBtn, playEndBtn, curLbl),
         h(
           "div",
-          { class: "trim" },
-          tr(h("span", { class: "muted" }), "textContent", "trim.start"),
-          h(
-            "span",
-            { class: "row", style: "margin:0" },
-            mkStep("−", "trim.prevFrame", () => setStart(tState.start - FRAME)),
-            startNum,
-            mkStep("+", "trim.nextFrame", () => setStart(tState.start + FRAME))
-          ),
-          h("span", { class: "row", style: "margin:0" }, startCur),
-          tr(h("span", { class: "muted" }), "textContent", "trim.end"),
-          h(
-            "span",
-            { class: "row", style: "margin:0" },
-            mkStep("−", "trim.prevFrame", () => setEnd(tState.end - FRAME)),
-            endNum,
-            mkStep("+", "trim.nextFrame", () => setEnd(tState.end + FRAME))
-          ),
-          h("span", { class: "row", style: "margin:0" }, endCur, lenLbl)
-        ),
-        hintEl
+          { class: "transport" },
+          playSegBtn,
+          h("div", { class: "range-readout" }, rangeLbl, lenLbl)
+        )
       );
 
       const layout = () => {
@@ -817,9 +900,7 @@
         ph.style.left = pct(tState.playhead);
         tLeft.textContent = "0.00 s";
         tRight.textContent = fmtT(tState.dur);
-        curLbl.textContent = T("trim.cursor", { time: fmtT(tState.playhead) });
-        if (root.activeElement !== startNum) startNum.value = tState.start.toFixed(2);
-        if (root.activeElement !== endNum) endNum.value = tState.end.toFixed(2);
+        rangeLbl.textContent = tState.dur ? `${fmtT(tState.start)} – ${fmtT(tState.end)}` : "";
         lenLbl.textContent = T("trim.duration", { time: fmtT(tState.end - tState.start) });
       };
 
@@ -965,11 +1046,6 @@
         else seekTo(x);
       };
 
-      startNum.addEventListener("change", () => setStart(+startNum.value || 0));
-      endNum.addEventListener("change", () => setEnd(+endNum.value || 0));
-      startCur.addEventListener("click", () => setStart(tState.playhead));
-      endCur.addEventListener("click", () => setEnd(tState.playhead));
-
       let raf = 0;
       const tick = () => {
         tState.playhead = Math.max(0, media.currentTime - tState.offset);
@@ -984,6 +1060,7 @@
         cancelAnimationFrame(raf);
         if (!media.paused) media.pause();
         tState.stopAt = null;
+        playSegBtn.textContent = T("trim.playSeg");
       }
       const play = (from, to, muted = tState.muted) => {
         stop();
@@ -995,6 +1072,7 @@
         return media
           .play()
           .then(() => {
+            playSegBtn.textContent = T("trim.stopSeg");
             raf = requestAnimationFrame(tick);
           })
           .catch((e) => log("warn", "ui:reproduzir", e));
@@ -1004,10 +1082,6 @@
         else play(from, to);
       };
       playSegBtn.addEventListener("click", () => toggleRange(tState.start, tState.end));
-      playCurBtn.addEventListener("click", () =>
-        toggleRange(tState.playhead >= tState.start && tState.playhead < tState.end - 0.1 ? tState.playhead : tState.start, tState.end)
-      );
-      playEndBtn.addEventListener("click", () => toggleRange(Math.max(tState.start, tState.end - 2), tState.end));
 
       const load = (file, { duration, offset = 0, peaks = null, peakMax = 1 }) => {
         stop();
@@ -1023,10 +1097,10 @@
           peakMax,
           cropMode: "off",
           crop: null,
-          zoom: 1,
         });
         media.addEventListener("loadeddata", () => seekTo(0), { once: true });
         media.src = tState.url;
+        resetView();
         changed();
         layoutCrop();
         requestAnimationFrame(drawWave);
@@ -1036,7 +1110,8 @@
         if (tState.url) URL.revokeObjectURL(tState.url);
         tState.url = null;
         media.removeAttribute("src");
-        Object.assign(tState, { dur: 0, start: 0, end: 0, playhead: 0, peaks: null, cropMode: "off", crop: null, zoom: 1 });
+        Object.assign(tState, { dur: 0, start: 0, end: 0, playhead: 0, peaks: null, cropMode: "off", crop: null });
+        resetView();
         changed();
         layoutCrop();
         drawWave();
@@ -1049,6 +1124,16 @@
         setMuted: (m) => {
           tState.muted = m;
           media.muted = m;
+        },
+        setFrameControl: (node) => {
+          if (frameSlot && node) {
+            frameSlot.textContent = "";
+            frameSlot.append(node);
+          }
+        },
+        setFrameMode: (mode) => {
+          tState.frameMode = mode;
+          layoutCrop();
         },
         get loaded() { return tState.dur > 0; },
         get start() { return tState.start; },
@@ -1090,7 +1175,7 @@
 
     function makeAudioSource(onChange) {
       const picker = makePicker("pick.audio", "audio/*,video/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.flac,.mp4,.mov,.webm", "pick.audioHint");
-      const trimmer = makeTrimmer("audio", "trim.hintAudio");
+      const trimmer = makeTrimmer("audio");
       const wrap = h("div", { style: "display:none" }, trimmer.el);
       const s = { file: null };
       picker.onPick(async (f) => {
@@ -1131,26 +1216,15 @@
       };
     }
 
-    function makeFormat({ getParams, grid = true, sync = true, still = false, extras = [] }) {
-      const f = { mode: "ajustar", an: null, anKey: null, sel: null };
-      const segAjustar = tr(h("button", { class: "on" }), "textContent", "fmt.fit");
-      const segRecortar = tr(h("button"), "textContent", "fmt.crop");
-      const calcBtn = tr(h("button", { class: "act-accent" }), "textContent", "fmt.calc");
-      const calcInfo = h("span", { class: "muted" }, T("fmt.calcHint"));
-      const staleLbl = tr(h("div", { class: "stale", style: "display:none" }), "textContent", "fmt.stale");
-      const calcBarIn = h("div");
-      const calcBar = h("div", { class: "bar", style: "display:none" }, calcBarIn);
-      const gridHost = h("div");
-      const selLbl = h("div", { class: "row mono", style: "font-weight:500;font-size:12.5px" });
-      const fpsNote = tr(h("div", { class: "note", style: "display:none" }), "textContent", "fmt.fpsWarn");
-      const legend = h(
-        "div",
-        { class: "legend" },
-        h("span", null, h("i", { style: "background:var(--ok-bg);border:1px solid var(--ok)" }), tr(h("span"), "textContent", "fmt.legendOk")),
-        h("span", null, h("i", { style: "background:var(--warn-bg);border:1px solid var(--warn)" }), tr(h("span"), "textContent", "fmt.legendLow")),
-        h("span", null, h("i", { style: "border:1px solid var(--control)" }), tr(h("span"), "textContent", "fmt.legendNo")),
-        tr(h("span"), "textContent", "fmt.legendRec")
-      );
+    function makeFormat({ getParams, sync = true, still = false, extras = [], onModeChange = null }) {
+      const f = { mode: "ajustar", an: null, anKey: null };
+      const segAjustar = tr(tr(h("button", { class: "on" }), "textContent", "fmt.fit"), "title", "fmt.fitTitle");
+      const segRecortar = tr(tr(h("button"), "textContent", "fmt.crop"), "title", "fmt.cropTitle");
+      const segEnquadrar = tr(tr(h("button"), "textContent", "fmt.stretch"), "title", "fmt.stretchTitle");
+      const frameEl = h("div", { class: "bar-group" }, tr(h("span", { class: "muted" }), "textContent", "fmt.frame"), h("span", { class: "seg" }, segAjustar, segRecortar, segEnquadrar));
+
+      const autoEl = h("span", { class: "auto-pill" }, T("fmt.autoBadge"));
+
       const syncNum = h("input", { type: "number", min: 0, max: 1000, step: 10, value: store.get("loudstickers-compensacao-ms", 0) });
       syncNum.addEventListener("change", () => {
         store.set("loudstickers-compensacao-ms", +syncNum.value || 0);
@@ -1158,13 +1232,6 @@
       });
       const stillChk = h("input", { type: "checkbox", onchange: () => api.onUpdate() });
       const stereoChk = h("input", { type: "checkbox", onchange: () => api.onUpdate() });
-      const advRows = [];
-      if (sync) {
-        advRows.push(h("div", { class: "row" }, tr(h("span"), "textContent", "fmt.syncLabel"), syncNum, tr(h("span", { class: "muted" }), "textContent", "fmt.syncHint")));
-      }
-      if (still) {
-        advRows.push(h("label", { class: "chk" }, stillChk, h("span", null, tr(h("span"), "textContent", "fmt.stillLabel"), tr(h("div", { class: "muted" }), "textContent", "fmt.stillHint"))));
-      }
       const stereoNote = h("div", { class: "note", style: "display:none" });
       const updateStereoNote = () => {
         const p = getParams();
@@ -1177,7 +1244,14 @@
         stereoNote.style.display = "";
       };
       const stereoRow = h("label", { class: "chk" }, stereoChk, h("span", null, tr(h("span"), "textContent", "fmt.stereoLabel"), stereoNote));
-      const advanced = advRows.length ? h("details", null, tr(h("summary"), "textContent", "fmt.advanced"), ...advRows) : null;
+      const advRows = [stereoRow];
+      if (sync) {
+        advRows.push(h("div", { class: "row" }, tr(h("span"), "textContent", "fmt.syncLabel"), syncNum, tr(h("span", { class: "muted" }), "textContent", "fmt.syncHint")));
+      }
+      if (still) {
+        advRows.push(h("label", { class: "chk" }, stillChk, h("span", null, tr(h("span"), "textContent", "fmt.stillLabel"), tr(h("div", { class: "muted" }), "textContent", "fmt.stillHint"))));
+      }
+      const advancedEl = h("details", null, tr(h("summary"), "textContent", "fmt.advanced"), ...advRows);
 
       const fileId = (x) => (x ? x.name + "|" + x.size + "|" + x.lastModified : "");
       const key = () => {
@@ -1190,134 +1264,72 @@
       const fullKey = () => {
         const p = getParams();
         if (!p) return null;
-        return JSON.stringify([key(), fileId(p.audio.file), +p.audio.start.toFixed(3), +p.audio.dur.toFixed(3), p.fit, f.sel, api.options()]);
+        return JSON.stringify([key(), fileId(p.audio.file), +p.audio.start.toFixed(3), +p.audio.dur.toFixed(3), p.fit, api.options()]);
       };
       const fresh = () => !!f.an && f.anKey === key();
+      const updateAutoInfo = () => {
+        if (fresh() && f.an && f.an.auto) {
+          const c = f.an.auto;
+          autoEl.textContent =
+            f.an.visual && f.an.visual.kind === "image"
+              ? T("fmt.autoChosenStill", { side: c.side })
+              : T("fmt.autoChosen", { side: c.side, fps: c.fps, size: fmtB(c.est) });
+        } else {
+          autoEl.textContent = T("fmt.autoBadge");
+        }
+      };
       const reset = () => {
         if (f.an) LS.release(f.an);
         f.an = null;
-        f.sel = null;
-        gridHost.textContent = "";
-        selLbl.textContent = "";
-        fpsNote.style.display = "none";
-        calcInfo.textContent = T("fmt.calcHint");
+        f.anKey = null;
+        updateAutoInfo();
       };
 
-      const renderGrid = () => {
-        gridHost.textContent = "";
-        const an = f.an;
-        if (!an) return;
-        const L = LS.limits;
-        const thead = h("tr", null, h("th", { class: "side" }, "px \\ fps"), L.FPS_LIST.map((x) => h("th", null, String(x))));
-        const rows = L.SIDES.map((side) =>
-          h(
-            "tr",
-            null,
-            h("th", { class: "side" }, String(side)),
-            L.FPS_LIST.map((fps) => {
-              const c = an.cells.find((x) => x.side === side && x.fps === fps);
-              const isAuto = an.auto && an.auto.side === side && an.auto.fps === fps;
-              const isSel = f.sel && f.sel.side === side && f.sel.fps === fps;
-              const can = !!c && (c.estado === "ok" || c.estado === "baja");
-              const label = !c || c.estado === "fuera" ? "·" : c.estado === "no" ? "✕" : (isAuto ? "★" : "") + Math.round(c.est / 1000);
-              const title =
-                !c || c.estado === "fuera"
-                  ? T("fmt.cellNa")
-                  : c.estado === "no"
-                  ? T("fmt.cellNo", { size: fmtB(c.estMin) })
-                  : c.estado === "baja"
-                  ? T("fmt.cellLow", { size: fmtB(c.est) })
-                  : `≈ ${fmtB(c.est)}`;
-              return h(
-                "td",
-                null,
-                h("button", {
-                  class: (c ? c.estado : "fuera") + (isSel ? " sel" : ""),
-                  textContent: label,
-                  title,
-                  disabled: !can,
-                  onclick: () => {
-                    f.sel = { side, fps };
-                    renderGrid();
-                    api.onUpdate();
-                  },
-                })
-              );
-            })
-          )
-        );
-        gridHost.append(h("table", { class: "grid" }, thead, rows));
-        const c = f.sel && an.cells.find((x) => x.side === f.sel.side && x.fps === f.sel.fps);
-        selLbl.textContent = c
-          ? T("fmt.chosen", { side: c.side, fps: c.fps, size: fmtB(c.est), low: c.estado === "baja" ? T("fmt.chosenLow") : "" })
-          : T("fmt.noneFits");
-        fpsNote.style.display = c && c.fps > 25 ? "" : "none";
+      const setMode = (mode) => {
+        if (G.busy) return;
+        f.mode = mode;
+        if (onModeChange) onModeChange(mode);
+        api.onUpdate();
       };
-
-      segAjustar.addEventListener("click", () => { f.mode = "ajustar"; api.onUpdate(); });
-      segRecortar.addEventListener("click", () => { f.mode = "recortar"; api.onUpdate(); });
-      calcBtn.addEventListener("click", async () => {
-        const p = getParams();
-        if (!p) return;
-        reset();
-        const k = key();
-        api.onUpdate();
-        try {
-          const an = await run("analisar", (signal) =>
-            LS.analyze({
-              ...p,
-              mode: f.mode,
-              signal,
-              onProgress: (txt, frac) => {
-                calcInfo.textContent = txt;
-                api.setProgress(frac);
-              },
-            })
-          );
-          f.an = an;
-          f.anKey = k;
-          f.sel = an.auto ? { side: an.auto.side, fps: an.auto.fps } : null;
-          calcInfo.textContent = T("fmt.ready", { sec: (an.ms / 1000).toFixed(1) });
-          renderGrid();
-        } catch (e) {
-          calcInfo.textContent = e.name === "AbortError" ? T("fmt.cancelled") : T("fmt.error", { msg: e.message });
-        }
-        api.setProgress(0);
-        api.onUpdate();
-      });
-
-      const body = [...extras, h("div", { class: "row" }, tr(h("span", { class: "muted" }), "textContent", "fmt.frame"), h("span", { class: "seg" }, segAjustar, segRecortar)), stereoRow];
-      if (grid) body.push(h("div", { class: "row" }, calcBtn, calcInfo), calcBar, staleLbl, gridHost, selLbl, fpsNote, legend);
-      if (advanced) body.push(advanced);
+      segAjustar.addEventListener("click", () => setMode("ajustar"));
+      segRecortar.addEventListener("click", () => setMode("recortar"));
+      segEnquadrar.addEventListener("click", () => setMode("enquadrar"));
 
       const api = {
-        body,
+        frameEl,
+        autoEl,
+        advancedEl,
+        extras,
         onUpdate: () => {},
-        setProgress: (frac) => {
-          calcBar.style.display = frac > 0 ? "" : "none";
-          calcBarIn.style.width = Math.round(frac * 100) + "%";
-        },
         refresh() {
-          const has = !!getParams();
           updateStereoNote();
-          const stale = !!f.an && !fresh();
-          staleLbl.style.display = stale ? "" : "none";
-          gridHost.style.opacity = stale ? ".35" : "";
-          gridHost.style.pointerEvents = stale ? "none" : "";
-          calcBtn.disabled = G.busy || !has;
-          segAjustar.disabled = segRecortar.disabled = G.busy;
+          updateAutoInfo();
+          segAjustar.disabled = segRecortar.disabled = segEnquadrar.disabled = G.busy;
           segAjustar.classList.toggle("on", f.mode === "ajustar");
           segRecortar.classList.toggle("on", f.mode === "recortar");
+          segEnquadrar.classList.toggle("on", f.mode === "enquadrar");
         },
-        get ready() { return grid ? fresh() && !!f.sel : !!getParams(); },
+        get ready() { return !!getParams(); },
+        get mode() { return f.mode; },
         reset,
         fullKey,
         options: () => ({ syncMs: sync ? +syncNum.value || 0 : 0, still: still && stillChk.checked, stereo: stereoChk.checked }),
         async prepare(signal, onProgress) {
           const p = getParams();
-          if (grid) return { an: f.an, side: f.sel.side, fps: f.sel.fps, audio: p.audio, temp: false };
+          const k = key();
+          if (fresh() && f.an && f.an.auto) {
+            return { an: f.an, side: f.an.auto.side, fps: f.an.auto.fps, audio: p.audio, temp: false };
+          }
           const an = await LS.analyze({ ...p, mode: f.mode, signal, onProgress });
-          return { an, side: an.auto.side, fps: an.auto.fps, audio: p.audio, temp: true };
+          if (!an.auto) {
+            LS.release(an);
+            throw new Error(T("conv.noComboFits"));
+          }
+          if (f.an) LS.release(f.an);
+          f.an = an;
+          f.anKey = k;
+          updateAutoInfo();
+          return { an, side: an.auto.side, fps: an.auto.fps, audio: p.audio, temp: false };
         },
       };
       return api;
@@ -1493,25 +1505,13 @@
 
       const api = {
         body: [
-          h(
-            "div",
-            null,
-            tr(h("div", { class: "muted" }), "textContent", "create.metaHint"),
-            h(
-              "div",
-              { class: "meta" },
-              tr(h("span", { class: "muted" }), "textContent", "create.pack"),
-              packInput,
-              tr(h("span", { class: "muted" }), "textContent", "create.author"),
-              authorInput,
-              tr(h("span", { class: "muted" }), "textContent", "create.emoji"),
-              emojiInput
-            )
-          ),
-          h("div", { class: "row" }, createBtn, cancelBtn),
+          ...(fmt.extras || []),
+          h("div", { class: "meta-row" }, packInput, authorInput, emojiInput),
+          h("div", { class: "row" }, createBtn, cancelBtn, fmt.autoEl),
           h("div", { class: "bar" }, barIn),
           status,
           result,
+          fmt.advancedEl,
         ],
         onSent: () => {},
         onUpdate: () => {},
@@ -1537,9 +1537,8 @@
     function makeForm({ id, titleKey, descKey, sources, fmt, getBase, onShow, stop }) {
       const create = makeCreate({ fmt, getBase });
       const secs = sources.map((s) => block(s.titleKey, s.tag || null, ...s.body));
-      const secFmt = block("sec.format", "máx. 1 MB", ...fmt.body);
       const secCreate = block(canSendWA ? "sec.createSend" : "sec.createLocal", null, ...create.body);
-      const el = h("div", { style: "display:none" }, ...secs, secFmt, secCreate);
+      const el = h("div", { style: "display:none" }, ...secs, secCreate);
       const form = {
         id,
         titleKey,
@@ -1549,7 +1548,6 @@
         stop,
         refresh() {
           sources.forEach((s, i) => secs[i].classList.toggle("off", G.busy || (s.enabled ? !s.enabled() : false)));
-          secFmt.classList.toggle("off", !sources.every((s) => s.ready()));
           secCreate.classList.toggle("off", !fmt.ready && !create.hasResult);
           fmt.refresh();
           create.refresh();
@@ -1574,10 +1572,11 @@
     // ============================================================ 3 modos
     function videoForm() {
       const picker = makePicker("pick.video", "video/*,.mov,.mp4,.webm,.mkv", "pick.videoHint");
-      const trimmer = makeTrimmer("video", "trim.hintVideo");
+      const trimmer = makeTrimmer("video");
       const s = { file: null };
       const changed = () => form.refresh();
       const fmt = makeFormat({
+        onModeChange: (mode) => trimmer.setFrameMode(mode),
         getParams: () =>
           s.file && trimmer.loaded
             ? {
@@ -1587,6 +1586,7 @@
               }
             : null,
       });
+      trimmer.setFrameControl(fmt.frameEl);
       picker.onPick(async (f) => {
         trimmer.stop();
         fmt.reset();
@@ -1615,7 +1615,7 @@
         descKey: "tab.video.desc",
         sources: [
           { titleKey: "sec.video", body: [picker.el], ready: () => !!s.file },
-          { titleKey: "sec.trim", tag: "até 10 s · zoom", body: [trimmer.el], ready: () => trimmer.loaded, enabled: () => trimmer.loaded },
+          { titleKey: "sec.trim", tag: "máx. 10 s", body: [trimmer.el], ready: () => trimmer.loaded, enabled: () => trimmer.loaded },
         ],
         fmt,
         getBase: () => baseName(s.file),
@@ -1632,11 +1632,15 @@
       const changed = () => form.refresh();
       const audio = makeAudioSource(changed);
       const fmt = makeFormat({
-        grid: false,
         sync: false,
         still: true,
+        onModeChange: (mode) => {
+          thumb.classList.toggle("squish-1x1", mode === "enquadrar");
+          thumb.classList.toggle("crop-1x1", mode === "recortar");
+        },
         getParams: () => (s.file && audio.ready ? { visual: { kind: "image", file: s.file }, audio: audio.params, fit: "repetir" } : null),
       });
+      const imgPreviewRow = h("div", { class: "row", style: "display:none;align-items:flex-end;gap:14px;margin-top:10px" }, thumb, fmt.frameEl);
       picker.onPick(async (f) => {
         form.create.clear();
         picker.setInfo("pick.reading", { name: f.name });
@@ -1648,6 +1652,7 @@
             s.url = URL.createObjectURL(f);
             thumb.src = s.url;
             thumb.style.display = "";
+            imgPreviewRow.style.display = "";
             animNote.style.display = meta.animated ? "" : "none";
             picker.setRaw(`${f.name} · ${meta.width}×${meta.height}`);
             log("info", "ui:imagem-escolhida", { nome: f.name, tipo: f.type, bytes: f.size, ...meta });
@@ -1656,6 +1661,7 @@
             picker.setInfo("pick.readErr", { msg: e.message });
             s.file = null;
             thumb.style.display = "none";
+            imgPreviewRow.style.display = "none";
             animNote.style.display = "none";
           }
         });
@@ -1666,8 +1672,8 @@
         titleKey: "tab.image",
         descKey: "tab.image.desc",
         sources: [
-          { titleKey: "sec.image", body: [picker.el, thumb, animNote], ready: () => !!s.file },
-          { titleKey: "sec.audio", tag: "arraste a faixa · máx 10 s", body: audio.els, ready: () => audio.ready },
+          { titleKey: "sec.image", body: [picker.el, imgPreviewRow, animNote], ready: () => !!s.file },
+          { titleKey: "sec.audio", tag: "máx. 10 s", body: audio.els, ready: () => audio.ready },
         ],
         fmt,
         getBase: () => baseName(s.file),
@@ -1678,10 +1684,12 @@
 
     function mixForm() {
       const picker = makePicker("pick.mix", "video/*,image/gif,image/webp,image/apng,.gif,.mov,.mp4,.webm,.mkv", "pick.mixHint");
-      const vTrim = makeTrimmer("video", "trim.hintMixVideo");
+      const vTrim = makeTrimmer("video");
       vTrim.setMuted(true);
       const vWrap = h("div", { style: "display:none" }, vTrim.el);
-      const gifImg = tr(h("img", { class: "thumb", style: "display:none" }), "alt", "pick.chosenGifAlt");
+      const gifImg = tr(h("img", { class: "thumb" }), "alt", "pick.chosenGifAlt");
+      const gifFrameSlot = h("div", { class: "bar-group" });
+      const gifRow = h("div", { class: "row", style: "display:none;align-items:flex-end;gap:14px;margin-top:10px" }, gifImg, gifFrameSlot);
       const s = { file: null, kind: null, gif: null, url: null };
       const changed = () => { updateSummary(); form.refresh(); };
       const audio = makeAudioSource(changed);
@@ -1740,6 +1748,11 @@
       });
 
       const fmt = makeFormat({
+        onModeChange: (mode) => {
+          vTrim.setFrameMode(mode);
+          gifImg.classList.toggle("squish-1x1", mode === "enquadrar");
+          gifImg.classList.toggle("crop-1x1", mode === "recortar");
+        },
         extras: [summary, fitRow, h("div", { class: "row" }, testBtn, tr(h("span", { class: "muted" }), "textContent", "mix.previewHint"))],
         getParams: () => {
           if (!s.file || !audio.ready) return null;
@@ -1764,7 +1777,8 @@
               if (!g.animated) throw new Error(T("pick.staticGifErr"));
               s.file = f; s.kind = "gif"; s.gif = g;
               s.url = URL.createObjectURL(f);
-              gifImg.src = s.url; gifImg.style.display = ""; vWrap.style.display = "none";
+              gifImg.src = s.url; gifRow.style.display = ""; vWrap.style.display = "none";
+              gifFrameSlot.append(fmt.frameEl);
               vTrim.clear();
               picker.setInfo("pick.gifInfo", { name: f.name, dur: fmtT(g.duration), frames: g.frames, w: g.width, h: g.height });
               log("info", "ui:gif-escolhido", { nome: f.name, tipo: f.type, bytes: f.size, quadros: g.frames, duracao: g.duration, largura: g.width, altura: g.height });
@@ -1772,7 +1786,8 @@
               const meta = await LS.probeVideo(f);
               s.file = f; s.kind = "video"; s.gif = null;
               vTrim.load(f, meta);
-              vWrap.style.display = ""; gifImg.style.display = "none";
+              vTrim.setFrameControl(fmt.frameEl);
+              vWrap.style.display = ""; gifRow.style.display = "none";
               picker.setRaw(`${f.name} · ${fmtT(meta.duration)} · ${meta.width}×${meta.height}`);
               log("info", "ui:video-escolhido", { nome: f.name, tipo: f.type, bytes: f.size, semAudioOriginal: true, ...meta });
             }
@@ -1780,7 +1795,7 @@
             log("error", "ui:animacao-erro", e);
             picker.setInfo("pick.useErr", { msg: e.message });
             s.file = null; s.kind = null; s.gif = null;
-            vTrim.clear(); vWrap.style.display = "none"; gifImg.style.display = "none";
+            vTrim.clear(); vWrap.style.display = "none"; gifRow.style.display = "none";
           }
         });
         changed();
@@ -1793,8 +1808,8 @@
         titleKey: "tab.mix",
         descKey: "tab.mix.desc",
         sources: [
-          { titleKey: "sec.animation", tag: "até 10 s · zoom", body: [picker.el, vWrap, gifImg], ready: () => !!s.file },
-          { titleKey: "sec.audio", tag: "arraste a faixa · máx 10 s", body: audio.els, ready: () => audio.ready },
+          { titleKey: "sec.animation", tag: "máx. 10 s", body: [picker.el, vWrap, gifRow], ready: () => !!s.file },
+          { titleKey: "sec.audio", tag: "máx. 10 s", body: audio.els, ready: () => audio.ready },
         ],
         fmt,
         getBase: () => baseName(s.file),

@@ -124,6 +124,10 @@
     const sw = crop ? Math.max(1, Math.min(vw - sx, crop.w * vw)) : vw;
     const sh = crop ? Math.max(1, Math.min(vh - sy, crop.h * vh)) : vh;
     ctx.clearRect(0, 0, side, side);
+    if (mode === "enquadrar") {
+      ctx.drawImage(v, sx, sy, sw, sh, 0, 0, side, side);
+      return;
+    }
     const s = mode === "recortar" ? Math.max(side / sw, side / sh) : Math.min(side / sw, side / sh);
     const w = sw * s, h = sh * s;
     ctx.drawImage(v, sx, sy, sw, sh, (side - w) / 2, (side - h) / 2, w, h);
